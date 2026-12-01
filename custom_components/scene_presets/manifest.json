@@ -1,15 +1,16 @@
 {
     "domain": "scene_presets",
     "name": "Scene Presets",
-    "after_dependencies": ["http"],
+    "after_dependencies": [
+        "http"
+    ],
     "codeowners": [
-        "@hypfer"
+        "@iainbullock"
     ],
     "config_flow": true,
-    "documentation": "https://github.com/Hypfer/hass-scene_presets",
+    "documentation": "https://github.com/iainbullock/hass-scene_presets",
     "integration_type": "service",
     "iot_class": "calculated",
-    "issue_tracker": "https://github.com/Hypfer/hass-scene_presets/issues",
     "requirements": [],
-    "version": "2.5.0"
+    "version": "2.5.0.post1"
 }
