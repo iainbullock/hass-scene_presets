@@ -14,8 +14,9 @@ And, most importantly, no account required :-)
 
 This is [iainbullock's maintained fork](https://github.com/iainbullock/hass-scene_presets)
 of [Hypfer's Scene Presets](https://github.com/Hypfer/hass-scene_presets).
-It adds live brightness adjustment for running dynamic scenes. The original
-project and its authors retain credit for the integration and presets.
+It adds live brightness adjustment for running dynamic scenes.
+**Original integration by [Hypfer](https://github.com/Hypfer) and contributors.
+This fork is maintained by [iainbullock](https://github.com/iainbullock).**
 
 In Home Assistant Marketplace, look for **Scene Presets (iainbullock fork)**.
 The integration itself keeps the `scene_presets` domain and Scene Presets name,
@@ -24,6 +25,25 @@ integrations maintained under the same GitHub account.
 
 See [fork installation and maintenance](./docs/Fork%20Maintenance.md) for releases,
 migration from upstream, backups and keeping official changes up to date.
+
+## Development approach and validation
+
+The implementation, tests and documentation for this fork's modifications were
+generated primarily using OpenAI Codex under my direction. I specified the
+required behaviour and reviewed the proposed approach and automated test
+results. I have not independently reviewed every implementation detail.
+Automated tests and Home Assistant validation pass, and I have physically tested
+the changes on my own hardware for my use case. This does not establish
+compatibility with other setups. This fork is shared openly for others who may
+find it useful.
+
+The live-brightness change has been tested on Home Assistant 2026.11.2 with
+Zigbee2MQTT: a Philips Hue Play light and a three-light scene containing two
+Philips Hue colour E27 bulbs and a Paulmann 291.45 bulb. Checks covered immediate
+brightness changes, retention through later colour changes, whole-scene target
+selection, an individually switched-off light staying off, and an independent
+scene remaining unaffected. See the [test record](./docs/Validation.md) for scope
+and limitations.
 
 ## Screenshots
 
