@@ -26,6 +26,20 @@ integrations maintained under the same GitHub account.
 See [fork installation and maintenance](./docs/Fork%20Maintenance.md) for releases,
 migration from upstream, backups and keeping official changes up to date.
 
+## Feedback and contributions
+
+Bug reports and suggestions are welcome in this fork's
+[Issues](https://github.com/iainbullock/hass-scene_presets/issues).
+Please include the installed version, Home Assistant version, relevant light
+models and a brief description of the behaviour you expected and observed.
+Do not include credentials or private configuration.
+
+Please open an issue to discuss a proposed contribution before preparing a
+pull request. PR creation is normally restricted to repository collaborators
+to keep review work manageable. You can link your fork, focused comparison or
+patch in the issue; if a PR is appropriate, the maintainer can temporarily open
+PR submissions. This does not require granting contributors write access.
+
 ## Development approach and validation
 
 The implementation, tests and documentation for this fork's modifications were
