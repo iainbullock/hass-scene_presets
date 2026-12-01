@@ -39,6 +39,25 @@ STOP_DYNAMIC_SCENES_FOR_TARGETS_SCHEMA = vol.Schema({
 })
 
 
+def _require_scene_selection(data):
+    if ATTR_DYNAMIC_SCENE_ID not in data and ATTR_TARGETS not in data:
+        raise vol.Invalid("Specify either id or targets")
+    return data
+
+
+UPDATE_DYNAMIC_SCENE_BRIGHTNESS_SCHEMA = vol.All(
+    vol.Schema({
+        vol.Exclusive(ATTR_DYNAMIC_SCENE_ID, "selection"): cv.string,
+        vol.Exclusive(ATTR_TARGETS, "selection"): dict,
+        vol.Required(ATTR_BRIGHTNESS): vol.All(int, vol.Range(min=1, max=255)),
+        vol.Optional(ATTR_TRANSITION, default=0): vol.All(
+            vol.Coerce(float), vol.Range(min=0, max=300)
+        ),
+    }),
+    _require_scene_selection,
+)
+
+
 _LOGGER = logging.getLogger(__name__)
 
 dynamic_scene_manager = DynamicSceneManager()
@@ -92,6 +111,19 @@ async def async_setup(hass, config):
             interval
         )
 
+    async def update_dynamic_scene_brightness(call):
+        scene_id = call.data.get(ATTR_DYNAMIC_SCENE_ID)
+        light_entity_ids = (
+            resolve_targets(hass, call.data[ATTR_TARGETS])
+            if ATTR_TARGETS in call.data else None
+        )
+        await dynamic_scene_manager.update_brightness(
+            call.data[ATTR_BRIGHTNESS],
+            call.data[ATTR_TRANSITION],
+            scene_id=scene_id,
+            light_entity_ids=light_entity_ids,
+        )
+
     async def stop_dynamic_scene(call):
         scene_id = call.data.get(ATTR_DYNAMIC_SCENE_ID)
 
@@ -134,6 +166,13 @@ async def async_setup(hass, config):
         start_dynamic_scene,
         schema=START_DYNAMIC_SCENE_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_UPDATE_DYNAMIC_SCENE_BRIGHTNESS,
+        update_dynamic_scene_brightness,
+        schema=UPDATE_DYNAMIC_SCENE_BRIGHTNESS_SCHEMA,
     )
 
     hass.services.async_register(

@@ -14,6 +14,7 @@ class DynamicScene:
         self.interval = interval
         self._running = False
         self._task = None
+        self._update_lock = asyncio.Lock()
         self.parameters = parameters
         self.self_destruct_callback = self_destruct_callback
 
@@ -23,45 +24,70 @@ class DynamicScene:
         run_count = 0
 
         while self._running:
-            light_entity_ids = self.parameters.get("light_entity_ids")
-            transition = self.parameters.get(ATTR_TRANSITION)
-            smart_shuffle = True
+            async with self._update_lock:
+                light_entity_ids = self.parameters.get("light_entity_ids")
+                transition = self.parameters.get(ATTR_TRANSITION)
+                smart_shuffle = True
 
-            if run_count == 0:
-                transition = 0.5
-                smart_shuffle = False
-            else:
-                entity_states = [
-                    self.hass.states.get(x)
-                    for x in light_entity_ids
-                    if x is not None
-                ]
-                lights_on = len([x for x in entity_states if x.state == "on"])
-
-                if lights_on == 0:
-                    self._running = False
-                    self.self_destruct_callback(self.id)
-                    return
+                if run_count == 0:
+                    transition = 0.5
+                    smart_shuffle = False
                 else:
-                    # The user probably purposefully turned off parts of the lights, so if one is off, we ignore it
-                    light_entity_ids = [
-                        entity_id for entity_id, state in zip(light_entity_ids, entity_states)
-                        if state and state.state == "on"
+                    entity_states = [
+                        self.hass.states.get(x)
+                        for x in light_entity_ids
                     ]
+                    lights_on = len([x for x in entity_states if x and x.state == "on"])
+
+                    if lights_on == 0:
+                        self._running = False
+                        self.self_destruct_callback(self.id)
+                        return
+                    else:
+                        # The user probably purposefully turned off parts of the lights, so if one is off, we ignore it
+                        light_entity_ids = [
+                            entity_id for entity_id, state in zip(light_entity_ids, entity_states)
+                            if state and state.state == "on"
+                        ]
 
 
-            await apply_preset(
-                self.hass,
-                self.parameters.get(ATTR_SCENE_PRESET_ID),
-                light_entity_ids,
-                transition,
-                self.parameters.get(ATTR_SHUFFLE),
-                smart_shuffle,
-                self.parameters.get(ATTR_BRIGHTNESS, None),
-            )
+                await apply_preset(
+                    self.hass,
+                    self.parameters.get(ATTR_SCENE_PRESET_ID),
+                    light_entity_ids,
+                    transition,
+                    self.parameters.get(ATTR_SHUFFLE),
+                    smart_shuffle,
+                    self.parameters.get(ATTR_BRIGHTNESS, None),
+                    blocking=True,
+                )
             run_count += 1
 
             await asyncio.sleep(self.interval)
+
+    async def update_brightness(self, brightness, transition):
+        # Keep an in-flight colour iteration from overwriting the new brightness.
+        async with self._update_lock:
+            if not self._running:
+                return
+            self.parameters[ATTR_BRIGHTNESS] = brightness
+            for entity_id in self.parameters.get("light_entity_ids", []):
+                if not self._running:
+                    return
+                state = self.hass.states.get(entity_id)
+                if state is None or state.state != "on":
+                    continue
+                modes = state.attributes.get("supported_color_modes", [])
+                if not any(mode in modes for mode in (
+                    "brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww"
+                )):
+                    continue
+                await self.hass.services.async_call(
+                    "light", "turn_on",
+                    {"entity_id": entity_id, "brightness": brightness,
+                     "transition": transition},
+                    blocking=True,
+                )
 
     def start_loop(self):
         if self._running:
@@ -100,6 +126,20 @@ class DynamicSceneManager:
         )
         self.dynamic_scenes[scene.id] = scene
         return scene.to_dict()
+
+    async def update_brightness(
+        self, brightness, transition, *, scene_id=None, light_entity_ids=None
+    ):
+        # Snapshot before awaiting: scenes can be stopped or replaced meanwhile.
+        targets = set(light_entity_ids or [])
+        scenes = [
+            scene for scene in self.dynamic_scenes.values()
+            if (scene.id == scene_id if scene_id is not None else
+                bool(targets.intersection(scene.parameters.get("light_entity_ids", []))))
+        ]
+        await asyncio.gather(*(
+            scene.update_brightness(brightness, transition) for scene in scenes
+        ))
 
     def get_by_id(self, id):
         return self.dynamic_scenes.get(id)

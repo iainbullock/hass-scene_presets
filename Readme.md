@@ -81,6 +81,11 @@ This will then open a dialog that looks like this with a copy-pasteable service 
 
 ![last_action_payload.png](./img/last_action_payload.png)
 
+Running dynamic scenes can also be dimmed immediately using
+`scene_presets.update_dynamic_scene_brightness`, without restarting or changing
+their colours. See [Live Brightness](./docs/Live%20Brightness.md) for selection
+rules, examples and testing.
+
 ### Advanced usage
 
 For advanced usage, use the Home Assistant DevTools and call the services provided by the custom_component directly.<br/>
