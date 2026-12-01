@@ -10,6 +10,21 @@ Everything has been implemented entirely inside this custom_component, meaning t
 No vendor restrictions. No need for special bridges.
 And, most importantly, no account required :-)
 
+## About this fork
+
+This is [iainbullock's maintained fork](https://github.com/iainbullock/hass-scene_presets)
+of [Hypfer's Scene Presets](https://github.com/Hypfer/hass-scene_presets).
+It adds live brightness adjustment for running dynamic scenes. The original
+project and its authors retain credit for the integration and presets.
+
+In Home Assistant Marketplace, look for **Scene Presets (iainbullock fork)**.
+The integration itself keeps the `scene_presets` domain and Scene Presets name,
+so service calls remain compatible. This repository is independent of other
+integrations maintained under the same GitHub account.
+
+See [fork installation and maintenance](./docs/Fork%20Maintenance.md) for releases,
+migration from upstream, backups and keeping official changes up to date.
+
 ## Screenshots
 
 ![ui.png](./img/ui.png)
@@ -19,12 +34,15 @@ And, most importantly, no account required :-)
 
 ## Installation
 
-1. Add the repository as a custom repository of type `integration` in HACS: https://hacs.xyz/docs/faq/custom_repositories/
-2. Restart Home Assistant
-3. Navigate to Settings > Devices & Services
-4. Click Add integration
-5. Search for Scene Presets
-6. Click on it and follow the wizard 🧙
+1. In Home Assistant 2026.11 or later, open **Settings > Marketplace > Add from link**.
+2. Enter `https://github.com/iainbullock/hass-scene_presets` and add it as an integration.
+3. Install a published release of **Scene Presets (iainbullock fork)**.
+4. Restart Home Assistant when requested.
+5. Under **Settings > Devices & services > Add integration**, search for **Scene Presets** and complete setup.
+
+**Already using Hypfer's version?** Follow the migration checklist in
+[Fork Maintenance](./docs/Fork%20Maintenance.md) first. Both repositories install
+to the same directory; they must not independently manage updates to it.
 
 You should now have a new item in your sidebar.
 
