@@ -15,7 +15,9 @@ async def apply_preset(
     transition,
     shuffle,
     smart_shuffle,
-    brightness_override=None
+    brightness_override=None,
+    *,
+    blocking=False
 ):
     preset_data = None
     for preset in PRESET_DATA.get("presets", []):
@@ -77,7 +79,7 @@ async def apply_preset(
             "light",
             "turn_on",
             light_params,
-            blocking=False,
+            blocking=blocking,
         )
         tasks.append(task)
 

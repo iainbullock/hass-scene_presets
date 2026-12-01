@@ -8,6 +8,7 @@ SERVICE_START_DYNAMIC_SCENE = "start_dynamic_scene"
 SERVICE_STOP_DYNAMIC_SCENE = "stop_dynamic_scene"
 SERVICE_STOP_ALL_DYNAMIC_SCENES = "stop_all_dynamic_scenes"
 SERVICE_STOP_DYNAMIC_SCENES_FOR_TARGETS = "stop_dynamic_scenes_for_targets"
+SERVICE_UPDATE_DYNAMIC_SCENE_BRIGHTNESS = "update_dynamic_scene_brightness"
 SERVICE_GET_DYNAMIC_SCENES = "get_dynamic_scenes"
 
 ATTR_SCENE_PRESET_ID = "preset_id"
