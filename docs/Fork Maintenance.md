@@ -11,7 +11,7 @@ https://github.com/Hypfer/hass-scene_presets .
 - Marketplace name: `Scene Presets (iainbullock fork)`.
 - Integration domain: `scene_presets`, unchanged for service compatibility.
 - Minimum Home Assistant: `2026.11.0`, inherited from upstream.
-- Initial fork version: `2.5.0.post1`, based on upstream 2.5.0.
+- First pre-release: `2.5.0.post1`; first full release: `2.5.0.post2`, both based on upstream 2.5.0.
 - `hacs.json` preserves the integration's `userdata` directory across updates.
 - No extra ZIP asset or frontend build is required for this backend patch; the
   existing frontend bundle is already committed.
@@ -19,6 +19,10 @@ https://github.com/Hypfer/hass-scene_presets .
 Add this public repository by link under Settings > Marketplace. It does not
 need to be submitted to the shared Marketplace catalog for personal use.
 Marketplace may ask you to connect GitHub to read custom repositories.
+When the fork has no eligible regular release, Marketplace may offer the default
+branch commit even with pre-releases disabled. For the testing release, enable
+pre-releases and select `2.5.0.post1` explicitly; for the first full release select
+`2.5.0.post2`. Do not treat disabling pre-releases as blocking branch installs.
 
 ## Migrating an existing upstream installation
 
@@ -71,12 +75,12 @@ A version identifies reviewed source, not just the upstream version string.
 Example after an approved merge and release publication:
 
 ```powershell
-gh release create 2.5.0.post1 --repo iainbullock/hass-scene_presets --target <reviewed-merge-SHA> --title "2.5.0.post1: live dynamic-scene brightness" --notes-file docs/releases/2.5.0.post1.md
+gh release create 2.5.0.post2 --repo iainbullock/hass-scene_presets --target <reviewed-merge-SHA> --title "2.5.0.post2: live dynamic-scene brightness" --notes-file docs/releases/2.5.0.post2.md
 ```
 
 Publishing a release, installing it and restarting HA are separate steps.
-The repository's initial release notes describe local/CI results honestly;
-physical-device validation should be recorded after it actually occurs.
+Release notes must describe actual checks and limitations. The completed scoped
+physical checks are recorded in [Validation](./Validation.md).
 
 ## Keeping feature contributions separate
 

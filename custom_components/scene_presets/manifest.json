@@ -12,5 +12,5 @@
     "integration_type": "service",
     "iot_class": "calculated",
     "requirements": [],
-    "version": "2.5.0.post1"
+    "version": "2.5.0.post2"
 }
